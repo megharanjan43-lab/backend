@@ -7,21 +7,22 @@ import axios from "axios"
 
 function App() {
   const [notes, setNotes] = useState([
-    {
-      title:"tilte 1",
-      description:"description 1"
-    },
-    {
-      title :"title 2",
-      description:"description 2"
-    },{
-      title:"title 3",
-      description:"description 3",
-    },
-    {
-      title:"title 4",
-      description:"description 4"
-    }
+    // {
+    //   title:"tilte 1",
+    //   description:"description 1"
+    // },
+    // {
+    //   title :"title 2",
+    //   description:"description 2"
+    // }
+    // ,{
+    //   title:"title 3",
+    //   description:"description 3",
+    // },
+    // {
+    //   title:"title 4",
+    //   description:"description 4"
+    // }
   ])
   axios.get('http://localhost:3000/api/notes').then((res)=>{
     

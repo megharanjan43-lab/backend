@@ -1,0 +1,15 @@
+==>Authentication
+  ==> register (1. user ka data save karna 2. token use kardena)
+  ==> login
+  ==> logout (token blacklisting)
+  ==> [OTP based registration]
+
+==> post 
+  ==> create
+  ==> can see the feed
+  ==> like post collection types
+  ==> save post
+
+==> users
+  ==> followers 
+  ==> following
