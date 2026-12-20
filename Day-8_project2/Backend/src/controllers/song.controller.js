@@ -56,9 +56,17 @@ async function getSong(req, res) {
         const filter = mood ? { mood } : {}
         const songs = await songModel.find(filter)
 
+        if (songs.length === 0) {
+            return res.status(404).json({
+                message: "No songs found",
+            })
+        }
+
+        const song = songs[Math.floor(Math.random() * songs.length)]
+
         return res.status(200).json({
-            message: "Songs fetched successfully",
-            songs,
+            message: "Song fetched successfully",
+            song,
         })
     } catch (error) {
         console.error("Song fetch failed:", error)

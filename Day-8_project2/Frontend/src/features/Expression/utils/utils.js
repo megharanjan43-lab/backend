@@ -3,7 +3,27 @@ FaceLandmarker,
 FilesetResolver
 } from "@mediapipe/tasks-vision";
 
-export const init = async ({landmarkerRef,videoRef,streamRef}) => {
+export const init = async ({landmarkerRef,videoRef,streamRef,setStatus}) => {
+try {
+if (!navigator.mediaDevices?.getUserMedia) {
+throw new Error("Camera access is not supported. Open the app using http://localhost.");
+}
+
+setStatus("Waiting for camera permission...");
+streamRef.current = await navigator.mediaDevices.getUserMedia({
+video: {
+facingMode: "user",
+width: { ideal: 1280 },
+height: { ideal: 720 }
+},
+audio: false
+});
+
+if (!videoRef.current) return;
+videoRef.current.srcObject = streamRef.current;
+await videoRef.current.play();
+setStatus("Loading face detector...");
+
 const vision = await FilesetResolver.forVisionTasks(
 "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
 );
@@ -19,10 +39,19 @@ runningMode: "VIDEO",
 numFaces: 1
 }
 );
-streamRef.current = await navigator.mediaDevices.getUserMedia({ video: true });
-videoRef.current.srcObject = streamRef.current;
-await videoRef.current.play();
-// detect();
+setStatus("Detecting...");
+} catch (error) {
+let message = error.message || "Camera could not be opened";
+if (error.name === "NotAllowedError") {
+message = "Camera permission denied. Allow camera access in Chrome site settings.";
+} else if (error.name === "NotFoundError") {
+message = "No camera device was found.";
+} else if (error.name === "NotReadableError") {
+message = "The camera is busy or unavailable.";
+}
+setStatus(message);
+console.error("FaceExpression initialization failed:", error);
+}
 };
 export const detect = ({landmarkerRef,videoRef,setExpression}) => {
 if (!landmarkerRef.current || !videoRef.current) return;
@@ -49,6 +78,9 @@ currentExpression = "Surprised 😲";
 currentExpression = "Sad 😢";
 }
 setExpression(currentExpression);
+return currentExpression;
 }
+setExpression("Neutral");
+return "Neutral";
 // animationRef.current = requestAnimationFrame(detect);
 };
